@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengolahan Citra Digital – ITH Parepare</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────────── */
+    :root {
+      --bg-dark  : #0d1117;
+      --bg-card  : #161b22;
+      --bg-panel : #1c2128;
+      --border   : #30363d;
+      --accent   : #58a6ff;
+      --accent2  : #3fb950;
+      --accent3  : #d29922;
+      --accent4  : #f85149;
+      --accent5  : #bc8cff;
+      --text     : #e6edf3;
+      --muted    : #8b949e;
+      --radius   : 8px;
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ─── Header ────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #161b22 0%, #1c2128 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .logo-box {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent5));
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .header-text h1 { font-size: 16px; font-weight: 700; }
+    .header-text p  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      margin-left: auto;
+      background: #1f2937;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--accent2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── Layout ────────────────────────────────────────────────── */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 73px);
+    }
+
+    /* ─── Sidebar ───────────────────────────────────────────────── */
+    aside {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin: 0 0 8px 4px;
+    }
+    .menu-group { margin-bottom: 24px; }
+    .menu-btn {
+      width: 100%;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      text-align: left;
+      transition: all .15s;
+      margin-bottom: 2px;
+    }
+    .menu-btn:hover  { background: var(--bg-panel); border-color: var(--border); }
+    .menu-btn.active { background: rgba(88,166,255,.1); border-color: rgba(88,166,255,.3); color: var(--accent); }
+    .menu-icon { font-size: 16px; width: 22px; text-align: center; }
+    .menu-badge {
+      margin-left: auto;
+      font-size: 10px;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-required { background: rgba(248,81,73,.15); color: var(--accent4); }
+    .badge-optional { background: rgba(210,153,34,.15); color: var(--accent3); }
+
+    /* ─── Upload Zone ───────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      margin-bottom: 16px;
+    }
+    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(88,166,255,.05); }
+    .upload-zone p { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    #fileInput { display: none; }
+
+    .img-preview-sm {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: none;
+      margin-bottom: 10px;
+    }
+    .img-info {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.8;
+      color: var(--muted);
+      display: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .img-info span { color: var(--text); }
+
+    /* ─── Main Content ──────────────────────────────────────────── */
+    main { padding: 24px; overflow-y: auto; }
+
+    /* ─── Welcome Screen ────────────────────────────────────────── */
+    #welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+      gap: 12px;
+    }
+    .welcome-icon { font-size: 56px; margin-bottom: 8px; }
+    #welcome h2   { font-size: 22px; font-weight: 700; }
+    #welcome p    { color: var(--muted); max-width: 440px; line-height: 1.6; }
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 540px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .step-card strong { display: block; color: var(--text); margin-bottom: 4px; }
+
+    /* ─── Process Panel ─────────────────────────────────────────── */
+    .process-panel { display: none; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-icon { font-size: 24px; }
+    .panel-header h2 { font-size: 18px; font-weight: 700; }
+    .panel-header p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ─── Control Row ───────────────────────────────────────────── */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: flex-end;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 11px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+    select, input[type="range"], input[type="number"] {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    input[type="range"] { padding: 4px 0; width: 160px; accent-color: var(--accent); }
+
+    /* ─── Primary Button ────────────────────────────────────────── */
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #000;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 20px;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn-primary:hover   { opacity: .9; }
+    .btn-primary:active  { transform: scale(.97); }
+    .btn-primary:disabled{ opacity: .4; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 7px 14px;
+      transition: border-color .15s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    /* ─── Result Grid ───────────────────────────────────────────── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .img-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .img-card-title {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .img-card img {
+      width: 100%;
+      display: block;
+      max-height: 320px;
+      object-fit: contain;
+      background: #000;
+    }
+    .img-placeholder {
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ─── Analysis Box ──────────────────────────────────────────── */
+    .analysis-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .analysis-box .analysis-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--accent2);
+      margin-bottom: 6px;
+    }
+    .analysis-box p  { font-size: 13px; line-height: 1.7; color: var(--text); }
+    .analysis-box .tag {
+      display: inline-block;
+      background: rgba(88,166,255,.15);
+      color: var(--accent);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      margin: 4px 2px 0;
+    }
+
+    /* ─── Loader ────────────────────────────────────────────────── */
+    .loader-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(13,17,23,.8);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .loader-overlay.active { display: flex; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-overlay p { font-size: 14px; color: var(--muted); }
+
+    /* ─── Toast ─────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      font-size: 13px;
+      z-index: 300;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s ease;
+      max-width: 340px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-left: 3px solid var(--accent2); }
+    #toast.error   { border-left: 3px solid var(--accent4); }
+
+    /* ─── Kernel Visualizer ─────────────────────────────────────── */
+    .kernel-vis {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .kernel-vis h4 { font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .kernel-grid {
+      display: inline-grid;
+      gap: 3px;
+    }
+    .kernel-cell {
+      width: 38px; height: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+    }
+
+    /* ─── Histogram Full Width ──────────────────────────────────── */
+    .hist-img {
+      width: 100%;
+      display: block;
+      border-radius: var(--radius);
+      margin-top: 8px;
+    }
+
+    /* ─── Morphology SE Visualizer ──────────────────────────────── */
+    .se-preview {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .se-preview h4 { font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+
+    /* ─── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside   { border-right: none; border-bottom: 1px solid var(--border); }
+      .result-grid { grid-template-columns: 1fr; }
+      .step-grid   { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════════════════ -->
+<header>
+  <div class="logo-box">🖼️</div>
+  <div class="header-text">
+    <h1>Pengolahan Citra Digital</h1>
+    <p>Institut Teknologi Bacharuddin Jusuf Habibie – Prodi Ilmu Komputer</p>
+  </div>
+  <div class="badge">v1.0 · 2024</div>
+</header>
+
+<!-- Loader overlay -->
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <p id="loaderMsg">Memproses gambar…</p>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     LAYOUT
+════════════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────────── -->
+  <aside>
+
+    <!-- Upload -->
+    <div class="menu-group">
+      <p class="section-title">📂 Input Gambar</p>
+
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size:28px">📤</div>
+        <p>Klik atau drag gambar ke sini</p>
+        <p style="font-size:10px;margin-top:4px">JPG · PNG · BMP · TIFF</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(this)" />
+
+      <img id="sidePreview" class="img-preview-sm" alt="Preview" />
+
+      <div class="img-info" id="imgInfo">
+        Nama  : <span id="infoName">–</span><br>
+        Ukuran: <span id="infoSize">–</span><br>
+        Dimensi: <span id="infoDim">–</span><br>
+        Channel: <span id="infoCh">–</span>
+      </div>
+    </div>
+
+    <!-- Fitur Wajib -->
+    <div class="menu-group">
+      <p class="section-title">⭐ Fitur Wajib</p>
+      <button class="menu-btn" onclick="showPanel('display')">
+        <span class="menu-icon">🖼️</span> Tampilkan Gambar
+        <span class="menu-badge badge-required">W</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('grayscale')">
+        <span class="menu-icon">⬛</span> Grayscale
+        <span class="menu-badge badge-required">W</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('binary')">
+        <span class="menu-icon">◼️</span> Citra Biner
+        <span class="menu-badge badge-required">W</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('arithmetic')">
+        <span class="menu-icon">➕</span> Op. Aritmatika
+        <span class="menu-badge badge-required">W</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('logic')">
+        <span class="menu-icon">⊕</span> Op. Logika
+        <span class="menu-badge badge-required">W</span>
+      </button>
+    </div>
+
+    <!-- Fitur Optional -->
+    <div class="menu-group">
+      <p class="section-title">🏆 Fitur Optional</p>
+      <button class="menu-btn" onclick="showPanel('histogram')">
+        <span class="menu-icon">📊</span> Histogram
+        <span class="menu-badge badge-optional">10p</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('filter')">
+        <span class="menu-icon">🔍</span> Image Filtering
+        <span class="menu-badge badge-optional">20p</span>
+      </button>
+      <button class="menu-btn" onclick="showPanel('morphology')">
+        <span class="menu-icon">🔷</span> Morfologi
+        <span class="menu-badge badge-optional">30p</span>
+      </button>
+    </div>
+
+    <!-- Gambar Kedua (untuk operasi 2 gambar) -->
+    <div class="menu-group" id="img2Group" style="display:none">
+      <p class="section-title">📂 Gambar Kedua</p>
+      <div class="upload-zone" style="padding:12px" onclick="document.getElementById('fileInput2').click()">
+        <div style="font-size:20px">📤</div>
+        <p style="font-size:11px">Upload gambar ke-2</p>
+      </div>
+      <input type="file" id="fileInput2" accept="image/*" onchange="uploadImage2(this)" />
+      <img id="sidePreview2" class="img-preview-sm" alt="Preview 2" />
+    </div>
+
+  </aside>
+
+  <!-- ─── MAIN ──────────────────────────────────────────────── -->
+  <main>
+
+    <!-- Welcome -->
+    <div id="welcome">
+      <div class="welcome-icon">🔬</div>
+      <h2>Selamat Datang</h2>
+      <p>Upload gambar terlebih dahulu, lalu pilih fitur pengolahan citra di panel kiri.</p>
+      <div class="step-grid">
+        <div class="step-card"><strong>① Upload</strong>Pilih gambar JPG/PNG dari komputer Anda</div>
+        <div class="step-card"><strong>② Pilih Fitur</strong>Klik menu di sidebar kiri</div>
+        <div class="step-card"><strong>③ Analisis</strong>Lihat hasil & penjelasan proses</div>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Tampilkan Gambar ──────────────────────────── -->
+    <div class="process-panel" id="panel-display">
+      <div class="panel-header">
+        <div class="panel-icon">🖼️</div>
+        <div>
+          <h2>Tampilkan Gambar</h2>
+          <p>Menampilkan gambar input dalam berbagai representasi channel warna</p>
+        </div>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🟥 Channel Red (R)</div>
+          <div class="img-placeholder" id="redImg">Proses gambar dahulu</div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">🟩 Channel Green (G)</div>
+          <div class="img-placeholder" id="greenImg">Proses gambar dahulu</div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">🟦 Channel Blue (B)</div>
+          <div class="img-placeholder" id="blueImg">Proses gambar dahulu</div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar RGB Asli</div>
+          <div class="img-placeholder" id="origImg">Upload gambar</div>
+        </div>
+      </div>
+      <div class="analysis-box" id="displayAnalysis">
+        <div class="analysis-title">📋 Analisis</div>
+        <p id="displayAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Grayscale ─────────────────────────────────── -->
+    <div class="process-panel" id="panel-grayscale">
+      <div class="panel-header">
+        <div class="panel-icon">⬛</div>
+        <div>
+          <h2>Konversi Grayscale</h2>
+          <p>Mengubah gambar berwarna menjadi skala abu-abu menggunakan cv2.COLOR_BGR2GRAY</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <button class="btn-primary" onclick="processGrayscale()">▶ Proses Grayscale</button>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar Asli (RGB)</div>
+          <div id="grayOrigContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">⬛ Hasil Grayscale</div>
+          <div id="grayResultContainer"><div class="img-placeholder">Klik "Proses Grayscale"</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="grayAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="grayAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Citra Biner ───────────────────────────────── -->
+    <div class="process-panel" id="panel-binary">
+      <div class="panel-header">
+        <div class="panel-icon">◼️</div>
+        <div>
+          <h2>Citra Biner (Thresholding)</h2>
+          <p>Mengubah gambar menjadi hitam-putih menggunakan threshold manual atau metode Otsu</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Metode</label>
+          <select id="binaryMethod" onchange="toggleThreshInput()">
+            <option value="manual">Manual (THRESH_BINARY)</option>
+            <option value="otsu">Otsu (THRESH_OTSU)</option>
+          </select>
+        </div>
+        <div class="control-group" id="threshGroup">
+          <label>Nilai Threshold (0–255)</label>
+          <input type="number" id="threshValue" value="127" min="0" max="255" style="width:100px" />
+        </div>
+        <button class="btn-primary" onclick="processBinary()">▶ Proses Binary</button>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">⬛ Grayscale</div>
+          <div id="binGrayContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">◼️ Hasil Citra Biner</div>
+          <div id="binResultContainer"><div class="img-placeholder">Klik "Proses Binary"</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="binAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="binAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Operasi Aritmatika ────────────────────────── -->
+    <div class="process-panel" id="panel-arithmetic">
+      <div class="panel-header">
+        <div class="panel-icon">➕</div>
+        <div>
+          <h2>Operasi Aritmatika</h2>
+          <p>Kecerahan, kontras, negatif, penjumlahan & pengurangan dua gambar</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Operasi</label>
+          <select id="arithOp" onchange="toggleArithControls()">
+            <optgroup label="── 1 Gambar ──">
+              <option value="brightness">Kecerahan (Brightness)</option>
+              <option value="contrast">Kontras (Contrast)</option>
+              <option value="negative">Negatif (Bitwise NOT)</option>
+            </optgroup>
+            <optgroup label="── 2 Gambar ──">
+              <option value="add">Penjumlahan (cv2.add)</option>
+              <option value="subtract">Pengurangan (cv2.subtract)</option>
+              <option value="weighted">Blending (addWeighted)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="control-group" id="arithValueGroup">
+          <label>Nilai (<span id="arithValueLabel">Kecerahan</span>)</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="range" id="arithValue" min="0" max="200" value="50" oninput="document.getElementById('arithValueDisplay').textContent=this.value" />
+            <span id="arithValueDisplay" style="font-family:monospace;color:var(--accent);min-width:30px">50</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="processArithmetic()">▶ Proses</button>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar Asli</div>
+          <div id="arithOrigContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">✨ Hasil Operasi</div>
+          <div id="arithResultContainer"><div class="img-placeholder">Pilih operasi & klik Proses</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="arithAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="arithAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Operasi Logika ────────────────────────────── -->
+    <div class="process-panel" id="panel-logic">
+      <div class="panel-header">
+        <div class="panel-icon">⊕</div>
+        <div>
+          <h2>Operasi Logika (Bitwise)</h2>
+          <p>AND · OR · XOR · NOT — operasi per-bit pada nilai piksel</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Operasi Logika</label>
+          <select id="logicOp" onchange="toggleLogicImg2()">
+            <option value="and">AND (cv2.bitwise_and)</option>
+            <option value="or">OR (cv2.bitwise_or)</option>
+            <option value="xor">XOR (cv2.bitwise_xor)</option>
+            <option value="not">NOT (cv2.bitwise_not)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="processLogic()">▶ Proses</button>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar 1 (Asli)</div>
+          <div id="logicOrigContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">⊕ Hasil Operasi Logika</div>
+          <div id="logicResultContainer"><div class="img-placeholder">Pilih operasi & klik Proses</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="logicAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="logicAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Histogram ─────────────────────────────────── -->
+    <div class="process-panel" id="panel-histogram">
+      <div class="panel-header">
+        <div class="panel-icon">📊</div>
+        <div>
+          <h2>Histogram Citra</h2>
+          <p>Distribusi intensitas piksel · Normalisasi · Ekualisasi Histogram</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Jenis Histogram</label>
+          <select id="histType">
+            <option value="grayscale">Grayscale (1 channel)</option>
+            <option value="rgb">RGB (3 channel)</option>
+            <option value="equalized">Ekualisasi Histogram</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="processHistogram()">▶ Buat Histogram</button>
+      </div>
+      <div class="img-card" style="margin-bottom:16px">
+        <div class="img-card-title">📊 Grafik Histogram</div>
+        <div id="histContainer"><div class="img-placeholder" style="height:300px">Klik "Buat Histogram"</div></div>
+      </div>
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar Input</div>
+          <div id="histOrigContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">🖼️ Gambar Hasil</div>
+          <div id="histResultContainer"><div class="img-placeholder">–</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="histAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="histAnalysisText"></p>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Image Filtering ───────────────────────────── -->
+    <div class="process-panel" id="panel-filter">
+      <div class="panel-header">
+        <div class="panel-icon">🔍</div>
+        <div>
+          <h2>Image Filtering (Konvolusi)</h2>
+          <p>Blur · Sharpen · Deteksi Tepi — menggunakan operasi konvolusi dengan berbagai kernel</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Jenis Filter / Kernel</label>
+          <select id="filterType" onchange="updateFilterInfo()">
+            <optgroup label="── Demo Kernel ──">
+              <option value="zero_kernel">Kernel Nol (3×3 bernilai 0)</option>
+            </optgroup>
+            <optgroup label="── Blur / Penghalusan ──">
+              <option value="blur_mean">Mean Blur 3×3</option>
+              <option value="blur_mean5">Mean Blur 5×5</option>
+              <option value="blur_gaussian">Gaussian Blur 3×3 (Manual)</option>
+              <option value="blur_gaussian_cv">Gaussian Blur 5×5 (OpenCV)</option>
+            </optgroup>
+            <optgroup label="── Penajaman ──">
+              <option value="sharpen">Sharpen (Penajaman)</option>
+            </optgroup>
+            <optgroup label="── Deteksi Tepi ──">
+              <option value="edge_sobel">Sobel (Deteksi Tepi)</option>
+              <option value="edge_laplacian">Laplacian (Deteksi Tepi)</option>
+              <option value="edge_canny">Canny Edge Detection</option>
+            </optgroup>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="processFilter()">▶ Terapkan Filter</button>
+      </div>
+
+      <!-- Kernel Visualizer -->
+      <div class="kernel-vis" id="kernelVis">
+        <h4>🧮 Matriks Kernel</h4>
+        <div class="kernel-grid" id="kernelGrid"></div>
+      </div>
+
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Gambar Asli</div>
+          <div id="filterOrigContainer"><div class="img-placeholder">Upload gambar dahulu</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">✨ Hasil Filter</div>
+          <div id="filterResultContainer"><div class="img-placeholder">Pilih filter & klik Proses</div></div>
+        </div>
+      </div>
+      <div class="analysis-box" id="filterAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="filterAnalysisText"></p>
+        <div id="filterTags"></div>
+      </div>
+    </div>
+
+    <!-- ── PANEL: Morfologi ─────────────────────────────────── -->
+    <div class="process-panel" id="panel-morphology">
+      <div class="panel-header">
+        <div class="panel-icon">🔷</div>
+        <div>
+          <h2>Operasi Morfologi</h2>
+          <p>Dilasi · Erosi · Opening · Closing · Gradient — dengan berbagai Structuring Element</p>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Operasi Morfologi</label>
+          <select id="morphOp">
+            <option value="dilasi">Dilasi (Dilation)</option>
+            <option value="erosi">Erosi (Erosion)</option>
+            <option value="opening">Opening (Erosi → Dilasi)</option>
+            <option value="closing">Closing (Dilasi → Erosi)</option>
+            <option value="gradient">Gradient (Dilasi − Erosi)</option>
+            <option value="tophat">Top Hat</option>
+            <option value="blackhat">Black Hat</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Structuring Element</label>
+          <select id="seShape">
+            <option value="rect">Persegi (MORPH_RECT)</option>
+            <option value="ellipse">Elips (MORPH_ELLIPSE)</option>
+            <option value="cross">Salib (MORPH_CROSS)</option>
+            <option value="diamond">Berlian (Diamond Custom)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>Ukuran SE</label>
+          <input type="number" id="seSize" value="5" min="3" max="15" step="2" style="width:70px" />
+        </div>
+        <button class="btn-primary" onclick="processMorphology()">▶ Proses</button>
+      </div>
+
+      <div class="result-grid">
+        <div class="img-card">
+          <div class="img-card-title">🎨 Asli → ⬛ Gray → ◼️ Biner → 🔷 Morfologi</div>
+          <div id="morphCompContainer"><div class="img-placeholder">Proses untuk melihat perbandingan</div></div>
+        </div>
+        <div class="img-card">
+          <div class="img-card-title">🔷 Hasil Morfologi</div>
+          <div id="morphResultContainer"><div class="img-placeholder">Pilih operasi & klik Proses</div></div>
+        </div>
+      </div>
+
+      <div class="se-preview" id="sePreview" style="display:none">
+        <h4>🔷 Structuring Element (SE) yang Digunakan</h4>
+        <div class="kernel-grid" id="seGrid"></div>
+      </div>
+
+      <div class="analysis-box" id="morphAnalysis">
+        <div class="analysis-title">📋 Analisis Hasil</div>
+        <p id="morphAnalysisText"></p>
+        <div id="morphStats" style="margin-top:8px;font-family:monospace;font-size:12px;color:var(--accent)"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════ -->
+<script>
+// ── State ─────────────────────────────────────────────────────────────────
+const state = {
+  filename  : null,   // Nama file gambar utama yang sudah diupload
+  filename2 : null,   // Nama file gambar kedua
+  origB64   : null,   // Data URL gambar asli (untuk preview)
+};
+
+// ── Utility: tampilkan/sembunyikan loader ──────────────────────────────────
+function showLoader(msg = 'Memproses gambar…') {
+  document.getElementById('loaderMsg').textContent = msg;
+  document.getElementById('loader').classList.add('active');
+}
+function hideLoader() {
+  document.getElementById('loader').classList.remove('active');
+}
+
+// ── Utility: toast notification ────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  setTimeout(() => { el.className = ''; }, 3000);
+}
+
+// ── Utility: render gambar ke container ───────────────────────────────────
+function setImg(containerId, src, alt = '') {
+  const el = document.getElementById(containerId);
+  el.innerHTML = `<img src="${src}" alt="${alt}" style="width:100%;display:block;max-height:340px;object-fit:contain;background:#000" />`;
+}
+
+// ── Drag & Drop Upload ─────────────────────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover',  e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) uploadFile(file, false);
+});
+
+// ── Upload Gambar Utama ────────────────────────────────────────────────────
+function uploadImage(input) {
+  if (input.files[0]) uploadFile(input.files[0], false);
+}
+function uploadImage2(input) {
+  if (input.files[0]) uploadFile(input.files[0], true);
+}
+
+async function uploadFile(file, isSecond) {
+  showLoader('Mengupload gambar…');
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res  = await fetch('/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (!data.success) { toast(data.error, 'error'); hideLoader(); return; }
+
+    if (isSecond) {
+      // Gambar kedua
+      state.filename2 = data.filename;
+      document.getElementById('sidePreview2').src     = data.preview;
+      document.getElementById('sidePreview2').style.display = 'block';
+      toast(`Gambar ke-2 terupload: ${data.width}×${data.height}`, 'success');
+    } else {
+      // Gambar utama
+      state.filename = data.filename;
+      state.origB64  = data.preview;
+
+      // Update sidebar preview & info
+      const prev = document.getElementById('sidePreview');
+      prev.src   = data.preview;
+      prev.style.display = 'block';
+
+      const info = document.getElementById('imgInfo');
+      info.style.display = 'block';
+      document.getElementById('infoName').textContent = data.filename;
+      document.getElementById('infoSize').textContent = `${(file.size/1024).toFixed(1)} KB`;
+      document.getElementById('infoDim').textContent  = `${data.width} × ${data.height} px`;
+      document.getElementById('infoCh').textContent   = data.channels === 1 ? '1 (Grayscale)' : '3 (RGB)';
+
+      // Tampilkan panel display dengan preview
+      updateOrigPreviews();
+      toast(data.message, 'success');
+    }
+  } catch(e) {
+    toast('Gagal upload: ' + e.message, 'error');
+  } finally {
+    hideLoader();
+  }
+}
+
+// ── Update preview gambar asli di semua panel ──────────────────────────────
+function updateOrigPreviews() {
+  if (!state.origB64) return;
+  const containers = [
+    'grayOrigContainer','arithOrigContainer','logicOrigContainer',
+    'filterOrigContainer','histOrigContainer'
+  ];
+  containers.forEach(id => setImg(id, state.origB64, 'Gambar Asli'));
+}
+
+// ── Tampilkan panel ────────────────────────────────────────────────────────
+function showPanel(name) {
+  // Sembunyikan semua panel & welcome
+  document.getElementById('welcome').style.display = 'none';
+  document.querySelectorAll('.process-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+
+  // Tampilkan panel yang dipilih
+  const panel = document.getElementById(`panel-${name}`);
+  if (panel) panel.style.display = 'block';
+
+  // Tandai tombol aktif
+  const btns = document.querySelectorAll('.menu-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick')?.includes(name)) b.classList.add('active'); });
+
+  // Tampilkan upload gambar kedua jika perlu
+  const needImg2 = ['arithmetic','logic'];
+  document.getElementById('img2Group').style.display = needImg2.includes(name) ? 'block' : 'none';
+
+  // Update preview gambar asli
+  updateOrigPreviews();
+
+  // Tampilkan channel jika panel display
+  if (name === 'display') renderChannels();
+}
+
+// ── Panel Display: tampilkan channel RGB ──────────────────────────────────
+function renderChannels() {
+  if (!state.origB64) return;
+  // Tampilkan gambar asli di slot RGB
+  setImg('origImg', state.origB64, 'RGB Asli');
+
+  // Buat canvas untuk memisahkan channel
+  const canvas = document.createElement('canvas');
+  const img    = new Image();
+  img.onload = () => {
+    canvas.width  = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+
+    // Buat canvas terpisah tiap channel
+    ['red','green','blue'].forEach((ch, ci) => {
+      const c2  = document.createElement('canvas');
+      c2.width  = canvas.width;
+      c2.height = canvas.height;
+      const c2x = c2.getContext('2d');
+      const d2  = c2x.createImageData(canvas.width, canvas.height);
+      for (let i = 0; i < d.length; i += 4) {
+        d2.data[i]   = ci === 0 ? d[i]   : 0;  // R
+        d2.data[i+1] = ci === 1 ? d[i+1] : 0;  // G
+        d2.data[i+2] = ci === 2 ? d[i+2] : 0;  // B
+        d2.data[i+3] = 255;
+      }
+      c2x.putImageData(d2, 0, 0);
+      const b64 = c2.toDataURL('image/png');
+      setImg(`${ch}Img`, b64, `Channel ${ch}`);
+    });
+
+    // Analisis
+    const aBox = document.getElementById('displayAnalysis');
+    aBox.style.display = 'block';
+    document.getElementById('displayAnalysisText').textContent =
+      `Gambar ${img.width}×${img.height}px ditampilkan dalam 3 channel RGB terpisah. ` +
+      'Channel Red hanya menampilkan komponen merah, Green hanya hijau, Blue hanya biru. ' +
+      'Setiap piksel memiliki 3 nilai (R, G, B) dalam rentang 0–255.';
+  };
+  img.src = state.origB64;
+}
+
+// ── Proses Grayscale ───────────────────────────────────────────────────────
+async function processGrayscale() {
+  if (!checkFile()) return;
+  showLoader('Mengkonversi ke grayscale…');
+  try {
+    const res  = await fetch('/process/grayscale', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    setImg('grayResultContainer', data.result, 'Grayscale');
+    showAnalysis('grayAnalysis', 'grayAnalysisText', data.analysis, data.info);
+    toast('Konversi grayscale selesai ✓', 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Binary ──────────────────────────────────────────────────────────
+function toggleThreshInput() {
+  document.getElementById('threshGroup').style.display =
+    document.getElementById('binaryMethod').value === 'manual' ? 'flex' : 'none';
+}
+
+async function processBinary() {
+  if (!checkFile()) return;
+  showLoader('Membuat citra biner…');
+  const method = document.getElementById('binaryMethod').value;
+  const thresh = document.getElementById('threshValue').value;
+  try {
+    const res  = await fetch('/process/binary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, method, threshold: thresh })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    // Tampilkan grayscale sebagai input di panel biner
+    const grayRes = await fetch('/process/grayscale', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename })
+    });
+    const grayData = await grayRes.json();
+    if (grayData.success) setImg('binGrayContainer', grayData.result, 'Grayscale');
+
+    setImg('binResultContainer', data.result, 'Citra Biner');
+    showAnalysis('binAnalysis', 'binAnalysisText', data.analysis, data.info);
+    toast('Citra biner berhasil dibuat ✓', 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Aritmatika ──────────────────────────────────────────────────────
+function toggleArithControls() {
+  const op = document.getElementById('arithOp').value;
+  const labels = { brightness:'Nilai Kecerahan (0–200)', contrast:'Faktor Kontras (0–200)', weighted:'Bobot Gambar 1 (%)' };
+  document.getElementById('arithValueLabel').textContent = labels[op] || 'Nilai';
+  document.getElementById('arithValueGroup').style.display = op === 'negative' ? 'none' : 'flex';
+}
+
+async function processArithmetic() {
+  if (!checkFile()) return;
+  const op    = document.getElementById('arithOp').value;
+  const value = document.getElementById('arithValue').value;
+  const need2 = ['add','subtract','weighted'];
+
+  if (need2.includes(op) && !state.filename2) {
+    toast('Upload gambar kedua terlebih dahulu!', 'error'); return;
+  }
+
+  showLoader(`Melakukan operasi ${op}…`);
+  try {
+    const res  = await fetch('/process/arithmetic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, operation: op, value, filename2: state.filename2 || '' })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    setImg('arithResultContainer', data.result, 'Hasil Aritmatika');
+    showAnalysis('arithAnalysis', 'arithAnalysisText', data.analysis, data.info);
+    toast(`Operasi ${op} selesai ✓`, 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Logika ──────────────────────────────────────────────────────────
+function toggleLogicImg2() {
+  const op    = document.getElementById('logicOp').value;
+  const need2 = ['and','or','xor'];
+  document.getElementById('img2Group').style.display = need2.includes(op) ? 'block' : 'none';
+}
+
+async function processLogic() {
+  if (!checkFile()) return;
+  const op    = document.getElementById('logicOp').value;
+  const need2 = ['and','or','xor'];
+
+  if (need2.includes(op) && !state.filename2) {
+    toast('Upload gambar kedua terlebih dahulu!', 'error'); return;
+  }
+
+  showLoader(`Melakukan operasi ${op.toUpperCase()}…`);
+  try {
+    const res  = await fetch('/process/logic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, operation: op, filename2: state.filename2 || '' })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    setImg('logicResultContainer', data.result, 'Hasil Logika');
+    showAnalysis('logicAnalysis', 'logicAnalysisText', data.analysis, data.info);
+    toast(`Operasi ${op.toUpperCase()} selesai ✓`, 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Histogram ───────────────────────────────────────────────────────
+async function processHistogram() {
+  if (!checkFile()) return;
+  showLoader('Membuat histogram…');
+  const type = document.getElementById('histType').value;
+  try {
+    const res  = await fetch('/process/histogram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, type })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    document.getElementById('histContainer').innerHTML =
+      `<img src="${data.histogram}" class="hist-img" alt="Histogram" />`;
+
+    if (data.result) setImg('histResultContainer', data.result, 'Hasil');
+    showAnalysis('histAnalysis', 'histAnalysisText', data.analysis, data.info);
+    toast('Histogram berhasil dibuat ✓', 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Filter ──────────────────────────────────────────────────────────
+function updateFilterInfo() {
+  // Sembunyikan kernel vis sementara (akan diisi setelah proses)
+  document.getElementById('kernelVis').style.display = 'none';
+}
+
+async function processFilter() {
+  if (!checkFile()) return;
+  const filterType = document.getElementById('filterType').value;
+  showLoader(`Menerapkan filter ${filterType}…`);
+  try {
+    const res  = await fetch('/process/filter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, filter: filterType })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    setImg('filterResultContainer', data.result, 'Hasil Filter');
+
+    // Tampilkan kernel jika ada
+    if (data.kernel) {
+      renderKernel(data.kernel, 'kernelVis', 'kernelGrid');
+    }
+
+    showAnalysis('filterAnalysis', 'filterAnalysisText', data.analysis, data.info);
+    // Tags
+    const tags = [filterType, 'konvolusi', 'cv2.filter2D'];
+    document.getElementById('filterTags').innerHTML =
+      tags.map(t => `<span class="tag">${t}</span>`).join('');
+    toast(`Filter ${filterType} diterapkan ✓`, 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Proses Morfologi ───────────────────────────────────────────────────────
+async function processMorphology() {
+  if (!checkFile()) return;
+  const op     = document.getElementById('morphOp').value;
+  const shape  = document.getElementById('seShape').value;
+  const size   = document.getElementById('seSize').value;
+  showLoader(`Melakukan morfologi ${op}…`);
+  try {
+    const res  = await fetch('/process/morphology', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: state.filename, operation: op, se_shape: shape, se_size: size })
+    });
+    const data = await res.json();
+    if (!data.success) { toast(data.error, 'error'); return; }
+
+    setImg('morphResultContainer', data.result, 'Hasil Morfologi');
+    if (data.comparison) setImg('morphCompContainer', data.comparison, 'Perbandingan');
+
+    // Tampilkan SE
+    if (data.kernel) {
+      renderKernel(data.kernel, 'sePreview', 'seGrid');
+    }
+
+    showAnalysis('morphAnalysis', 'morphAnalysisText', data.analysis, data.info);
+    document.getElementById('morphStats').textContent =
+      `Piksel putih: ${data.white_before?.toLocaleString()} → ${data.white_after?.toLocaleString()} (${data.diff_pct > 0 ? '+' : ''}${data.diff_pct}%)`;
+    toast(`Morfologi ${op} selesai ✓`, 'success');
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+  finally { hideLoader(); }
+}
+
+// ── Helper: tampilkan analysis box ────────────────────────────────────────
+function showAnalysis(boxId, textId, analysis, info) {
+  const box = document.getElementById(boxId);
+  box.style.display = 'block';
+  document.getElementById(textId).textContent = analysis || info || '';
+}
+
+// ── Helper: render kernel sebagai grid ────────────────────────────────────
+function renderKernel(kernel, visId, gridId) {
+  const vis  = document.getElementById(visId);
+  const grid = document.getElementById(gridId);
+  const rows = kernel.length;
+  const cols = kernel[0].length;
+  vis.style.display = 'block';
+  grid.style.gridTemplateColumns = `repeat(${cols}, 38px)`;
+  grid.innerHTML = kernel.flat().map(v => {
+    const val = typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(3)) : v;
+    return `<div class="kernel-cell">${val}</div>`;
+  }).join('');
+}
+
+// ── Helper: cek apakah file sudah diupload ────────────────────────────────
+function checkFile() {
+  if (!state.filename) {
+    toast('Upload gambar terlebih dahulu!', 'error');
+    return false;
+  }
+  return true;
+}
+</script>
+</body>
+</html>
